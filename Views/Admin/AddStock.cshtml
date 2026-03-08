@@ -1,0 +1,60 @@
+@{ ViewData["Title"] = "Add Stock"; }
+
+<style>
+    body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;
+        background:url('https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=2070') no-repeat center/cover fixed;
+        display:flex;align-items:center;justify-content:center;padding:20px;position:relative;}
+    body::before{content:"";position:fixed;inset:0;background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(120,10,10,.9));z-index:1;}
+    .glass-card{position:relative;z-index:2;background:rgba(255,255,255,.97);border-radius:28px;
+        padding:40px;width:100%;max-width:480px;box-shadow:0 30px 60px rgba(0,0,0,.4);}
+    .form-control,.form-select{background:#f9fafb;border:1.5px solid #e5e7eb;height:52px;
+        border-radius:12px;font-weight:600;}
+    .form-control:focus,.form-select:focus{border-color:#ef4444;box-shadow:0 0 0 4px rgba(220,38,38,.1);}
+    .btn-main{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:none;
+        height:54px;border-radius:12px;font-weight:700;width:100%;transition:.3s;}
+    .btn-main:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(239,68,68,.4);color:#fff;}
+    .form-label{font-size:.8rem;font-weight:700;text-transform:uppercase;color:#6b7280;}
+</style>
+
+<div class="glass-card animate__animated animate__fadeInUp">
+    <a href="/Admin" class="text-muted text-decoration-none small mb-3 d-inline-block">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+    <h4 class="fw-800 text-dark mb-1">Add Inventory Stock</h4>
+    <p class="text-muted small mb-4">Manually update blood / organ unit counts</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success border-0 rounded-3 mb-3">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+        </div>
+    }
+
+    <form asp-action="AddStock" asp-controller="Admin" method="post">
+        <div class="mb-3">
+            <label class="form-label">Blood Group / Organ</label>
+            <select name="bloodGroup" class="form-select" required>
+                <option value="">— Select —</option>
+                <optgroup label="Blood Groups">
+                    @foreach(var bg in new[]{"A+","A-","B+","B-","O+","O-","AB+","AB-"})
+                    {
+                        <option value="@bg">@bg</option>
+                    }
+                </optgroup>
+                <optgroup label="Organs">
+                    @foreach(var org in new[]{"Kidney","Liver","Heart","Eyes","Lungs","Pancreas"})
+                    {
+                        <option value="@org">@org</option>
+                    }
+                </optgroup>
+            </select>
+        </div>
+        <div class="mb-4">
+            <label class="form-label">Units to Add</label>
+            <input type="number" name="units" class="form-control" min="1" max="1000" placeholder="Enter number of units" required />
+        </div>
+        <button type="submit" class="btn-main">
+            <i class="bi bi-plus-circle-fill me-2"></i>Add to Inventory
+        </button>
+    </form>
+</div>

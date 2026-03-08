@@ -1,0 +1,76 @@
+@model RequestViewModel
+@{ ViewData["Title"] = "Submit a Request"; }
+
+<style>
+    body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;
+        background:url('https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=2070') no-repeat center/cover fixed;
+        display:flex;align-items:center;justify-content:center;padding:30px 20px;position:relative;}
+    body::before{content:"";position:fixed;inset:0;background:linear-gradient(135deg,rgba(220,38,38,.9),rgba(0,0,0,.85));z-index:1;}
+    .glass-card{position:relative;z-index:2;background:rgba(255,255,255,.97);border-radius:28px;
+        padding:45px;width:100%;max-width:560px;box-shadow:0 30px 60px rgba(0,0,0,.4);}
+    .form-control,.form-select{background:#f9fafb;border:1.5px solid #e5e7eb;height:52px;
+        border-radius:12px;font-weight:600;color:#1f2937;}
+    .form-control:focus,.form-select:focus{border-color:#ef4444;box-shadow:0 0 0 4px rgba(220,38,38,.1);background:#fff;}
+    .btn-main{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:none;
+        height:54px;border-radius:12px;font-weight:700;font-size:1rem;width:100%;transition:.3s;margin-top:10px;}
+    .btn-main:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(239,68,68,.4);color:#fff;}
+    .form-label{font-size:.8rem;font-weight:700;text-transform:uppercase;color:#6b7280;letter-spacing:.5px;}
+    .alert-info-custom{background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:14px 18px;
+        color:#1e40af;font-size:.85rem;font-weight:600;margin-bottom:20px;}
+</style>
+
+<div class="glass-card animate__animated animate__fadeInUp">
+    <a href="/Dashboard" class="text-muted text-decoration-none small mb-3 d-inline-block">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+    <div class="text-center mb-4">
+        <i class="bi bi-plus-circle-fill text-danger" style="font-size:2.5rem"></i>
+        <h3 class="fw-800 text-dark mt-2">Request Help</h3>
+        <p class="text-muted small">Submit a blood or organ request — donors will be notified instantly.</p>
+    </div>
+
+    <div class="alert-info-custom">
+        <i class="bi bi-broadcast me-2"></i>
+        <strong>Real-Time Alert:</strong> All available donors will receive an instant notification when you submit this request.
+    </div>
+
+    <form asp-action="Create" asp-controller="Request" method="post">
+        <div asp-validation-summary="All" class="alert alert-danger border-0 rounded-3 small mb-3"></div>
+
+        <div class="mb-3">
+            <label class="form-label">Patient Name</label>
+            <input asp-for="PatientName" class="form-control" placeholder="Name of the patient" />
+            <span asp-validation-for="PatientName" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">What Do You Need?</label>
+            <select asp-for="RequiredType" class="form-select">
+                <option value="">— Select Requirement —</option>
+                <optgroup label="Blood">
+                    @foreach(var bg in new[]{"A+ Blood","A- Blood","B+ Blood","B- Blood","O+ Blood","O- Blood","AB+ Blood","AB- Blood"})
+                    {
+                        <option value="@bg">@bg</option>
+                    }
+                </optgroup>
+                <optgroup label="Organs">
+                    @foreach(var org in new[]{"Kidney","Liver","Heart","Eyes","Lungs","Pancreas"})
+                    {
+                        <option value="@org">@org</option>
+                    }
+                </optgroup>
+            </select>
+            <span asp-validation-for="RequiredType" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Contact Number</label>
+            <input asp-for="ContactNo" class="form-control" placeholder="Emergency contact number" />
+            <span asp-validation-for="ContactNo" class="text-danger small"></span>
+        </div>
+
+        <button type="submit" class="btn-main">
+            <i class="bi bi-send-fill me-2"></i>Submit Request — Notify Donors Now
+        </button>
+    </form>
+</div>

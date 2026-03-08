@@ -1,0 +1,50 @@
+@{ ViewData["Title"] = "Fact Detail"; 
+   var fact = ((string Title, string Icon, string Summary, string Detail, string Color))ViewBag.Fact; }
+
+<style>
+    body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;
+        background:url('https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=2070') no-repeat center/cover fixed;
+        padding-top:80px;padding-bottom:50px;position:relative;display:flex;align-items:flex-start;justify-content:center;}
+    body::before{content:"";position:fixed;inset:0;background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(120,10,10,.88));z-index:-1;}
+    .navbar-glass{background:rgba(255,255,255,.07);backdrop-filter:blur(14px);
+        border-bottom:1px solid rgba(255,255,255,.1);position:fixed;top:0;left:0;right:0;z-index:100;}
+    .detail-card{background:rgba(255,255,255,.97);border-radius:28px;padding:45px;
+        width:100%;max-width:680px;box-shadow:0 30px 60px rgba(0,0,0,.4);margin:80px 20px 40px;}
+    .fact-icon-big{width:80px;height:80px;border-radius:22px;display:flex;align-items:center;
+        justify-content:center;font-size:2.2rem;margin:0 auto 20px;}
+</style>
+
+<nav class="navbar-glass py-3">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/" class="text-white fw-800 text-decoration-none" style="font-size:1.2rem">
+            <i class="bi bi-heart-pulse-fill text-danger me-2"></i>LifeSaver
+        </a>
+        <a href="/Home/Facts" class="text-white-50 text-decoration-none small fw-600">
+            <i class="bi bi-arrow-left me-1"></i>All Facts
+        </a>
+    </div>
+</nav>
+
+<div class="detail-card animate__animated animate__fadeInUp">
+    <div class="text-center mb-4">
+        <div class="fact-icon-big" style="background:@(fact.Color)22;color:@fact.Color">
+            <i class="bi @fact.Icon"></i>
+        </div>
+        <h3 class="fw-800 text-dark">@fact.Title</h3>
+        <p class="text-muted">@fact.Summary</p>
+    </div>
+    <div style="color:#374151;line-height:1.8;font-size:1rem">
+        @foreach(var sentence in fact.Detail.Split('.', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if(!string.IsNullOrWhiteSpace(sentence))
+            {
+                <p>@sentence.Trim().</p>
+            }
+        }
+    </div>
+    <div class="text-center mt-4">
+        <a href="/Account/Register" class="btn btn-danger fw-700 rounded-3 px-4">
+            <i class="bi bi-heart-fill me-2"></i>Become a Donor
+        </a>
+    </div>
+</div>

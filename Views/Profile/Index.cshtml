@@ -1,0 +1,112 @@
+@model ProfileViewModel
+@{ ViewData["Title"] = "My Profile"; }
+
+<style>
+    body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;
+        background:url('https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=2070') no-repeat center/cover fixed;
+        padding-top:80px;padding-bottom:50px;position:relative;}
+    body::before{content:"";position:fixed;inset:0;background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(120,10,10,.9));z-index:-1;}
+    .navbar-glass{background:rgba(255,255,255,.07);backdrop-filter:blur(14px);
+        border-bottom:1px solid rgba(255,255,255,.1);position:fixed;top:0;left:0;right:0;z-index:100;}
+    .glass-card{background:rgba(255,255,255,.97);border-radius:24px;padding:40px;
+        box-shadow:0 25px 50px rgba(0,0,0,.3);max-width:640px;margin:0 auto;}
+    .form-control,.form-select{background:#f9fafb;border:1.5px solid #e5e7eb;height:52px;
+        border-radius:12px;font-weight:600;color:#1f2937;}
+    .form-control:focus,.form-select:focus{border-color:#ef4444;box-shadow:0 0 0 4px rgba(220,38,38,.1);background:#fff;}
+    .btn-main{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:none;
+        height:54px;border-radius:12px;font-weight:700;font-size:1rem;width:100%;transition:.3s;}
+    .btn-main:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(239,68,68,.4);color:#fff;}
+    .form-label{font-size:.8rem;font-weight:700;text-transform:uppercase;color:#6b7280;letter-spacing:.5px;}
+    .avatar-circle{width:80px;height:80px;border-radius:50%;background:#fef2f2;
+        display:flex;align-items:center;justify-content:center;font-size:2rem;color:#ef4444;}
+</style>
+
+<nav class="navbar-glass py-3">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/Dashboard" class="text-white fw-800 text-decoration-none" style="font-size:1.2rem">
+            <i class="bi bi-heart-pulse-fill text-danger me-2"></i>LifeSaver
+        </a>
+        <a href="/Dashboard" class="text-white-50 text-decoration-none small fw-600">
+            <i class="bi bi-arrow-left me-1"></i>Dashboard
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="glass-card">
+        <div class="d-flex align-items-center mb-4">
+            <div class="avatar-circle me-3"><i class="bi bi-person-fill"></i></div>
+            <div>
+                <h4 class="fw-800 text-dark mb-0">@Model.Name</h4>
+                <div class="text-muted small">@Model.Email</div>
+            </div>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success border-0 rounded-3 mb-3">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+            </div>
+        }
+
+        <form asp-action="Update" asp-controller="Profile" method="post">
+            <input asp-for="Id" type="hidden" />
+            <input type="hidden" name="Email" value="@Model.Email" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Full Name</label>
+                    <input asp-for="Name" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Phone</label>
+                    <input asp-for="Phone" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Blood Group</label>
+                    <select asp-for="BloodGroup" class="form-select">
+                        @foreach(var bg in new[]{"A+","A-","B+","B-","O+","O-","AB+","AB-"})
+                        {
+                            <option value="@bg" selected="@(Model.BloodGroup==bg)">@bg</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">City, District</label>
+                    <input asp-for="City" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Organ for Donation</label>
+                    <select asp-for="Organ" class="form-select">
+                        <option value="">None</option>
+                        @foreach(var org in new[]{"Heart","Kidney","Liver","Eyes","Lungs","Pancreas"})
+                        {
+                            <option value="@org" selected="@(Model.Organ==org)">@org</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Availability Status</label>
+                    <select asp-for="Status" class="form-select">
+                        @foreach(var st in new[]{"Available","Unavailable","Donated"})
+                        {
+                            <option value="@st" selected="@(Model.Status==st)">@st</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last Donation Date</label>
+                    <input asp-for="LastDonationDate" type="date" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">New Password (leave blank to keep)</label>
+                    <input asp-for="NewPassword" type="password" class="form-control" placeholder="Enter to change password" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn-main mt-4">
+                <i class="bi bi-save-fill me-2"></i>Save Profile Changes
+            </button>
+        </form>
+    </div>
+</div>

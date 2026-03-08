@@ -1,0 +1,305 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+
+<style>
+    body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;
+        background:url('https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=2070') no-repeat center/cover fixed;
+        position:relative;}
+    body::before{content:"";position:fixed;inset:0;
+        background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(120,10,10,.92));z-index:0;}
+    .content-wrap{position:relative;z-index:2;padding:20px 0 60px;}
+    .navbar-glass{background:rgba(255,255,255,.06);backdrop-filter:blur(14px);
+        border-bottom:1px solid rgba(255,255,255,.1);}
+    .nav-brand{font-size:1.4rem;font-weight:800;color:#fff;text-decoration:none;}
+    .nav-brand span{color:#ef4444;}
+
+    .glass-card{background:rgba(255,255,255,.95);border-radius:24px;padding:28px;
+        box-shadow:0 20px 40px rgba(0,0,0,.2);}
+    .glass-dark{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+        border-radius:20px;padding:24px;}
+
+    /* Action Cards */
+    .action-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
+        border-radius:20px;padding:28px;text-align:center;text-decoration:none;
+        transition:.3s;display:block;}
+    .action-card:hover{background:rgba(255,255,255,.15);transform:translateY(-5px);
+        box-shadow:0 20px 40px rgba(0,0,0,.3);}
+    .action-icon{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;
+        justify-content:center;font-size:1.8rem;margin:0 auto 16px;}
+    .action-title{color:#fff;font-weight:700;font-size:1rem;margin-bottom:5px;}
+    .action-sub{color:#94a3b8;font-size:.82rem;}
+
+    /* Blood availability */
+    .blood-card{background:#fff;border-radius:16px;padding:16px;
+        display:flex;justify-content:space-between;align-items:center;
+        box-shadow:0 4px 12px rgba(0,0,0,.05);}
+    .blood-name{font-weight:800;font-size:18px;color:#e11d48;}
+    .avail-badge{padding:5px 12px;border-radius:20px;font-weight:700;font-size:.82rem;}
+
+    /* Story cards */
+    .story-card{background:rgba(255,255,255,.95);border-radius:18px;padding:20px;
+        min-width:260px;box-shadow:0 8px 20px rgba(0,0,0,.2);}
+    .story-avatar{width:40px;height:40px;border-radius:50%;background:#f1f5f9;
+        display:flex;align-items:center;justify-content:center;}
+
+    /* Status badge */
+    .status-btn{padding:8px 20px;border-radius:10px;font-weight:700;font-size:.85rem;
+        border:none;cursor:pointer;transition:.2s;}
+
+    .section-lbl{font-size:.72rem;font-weight:800;text-transform:uppercase;
+        letter-spacing:2px;color:#ef4444;margin-bottom:8px;}
+
+    /* notification bell */
+    #notifBadge{background:#ef4444;color:#fff;border-radius:50%;
+        width:18px;height:18px;font-size:11px;display:none;
+        align-items:center;justify-content:center;position:absolute;top:-4px;right:-4px;}
+</style>
+
+<!-- NAVBAR -->
+<nav class="navbar-glass py-3 sticky-top">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/Dashboard" class="nav-brand"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Life<span>Saver</span></a>
+        <div class="d-flex align-items-center gap-3">
+            <div style="position:relative">
+                <i class="bi bi-bell-fill text-white-50" style="font-size:1.2rem"></i>
+                <span id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;
+                    background:#ef4444;color:#fff;border-radius:50%;width:16px;height:16px;
+                    font-size:10px;align-items:center;justify-content:center;font-weight:700;"></span>
+            </div>
+            <a href="/Profile" class="text-white-50 text-decoration-none">
+                <i class="bi bi-person-circle me-1"></i>@Model.CurrentUser.Name
+            </a>
+            <a href="/Account/Logout" class="text-danger text-decoration-none fw-600 small">
+                <i class="bi bi-power me-1"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="content-wrap">
+    <div class="container">
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert text-white border-0 rounded-3 mb-4" style="background:rgba(16,185,129,.2)">
+                <i class="bi bi-check-circle-fill me-2 text-success"></i>@TempData["Success"]
+            </div>
+        }
+
+        <!-- WELCOME -->
+        <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+            <div>
+                <div class="section-lbl">Your Dashboard</div>
+                <h2 class="text-white fw-800 mb-1">Welcome, @Model.CurrentUser.Name 👋</h2>
+                <p class="text-white-50 mb-0">
+                    @if (Model.CurrentUser.Role == "donor") { <text>Thank you for being a life-saving hero.</text> }
+                    else { <text>We're here to help you find the support you need.</text> }
+                </p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                @{
+                    var statusColor = Model.CurrentUser.Status == "Available" ? "#10b981" : "#f59e0b";
+                    var statusBg = Model.CurrentUser.Status == "Available" ? "rgba(16,185,129,.2)" : "rgba(245,158,11,.2)";
+                }
+                <span style="background:@statusBg;color:@statusColor;padding:8px 16px;border-radius:20px;font-weight:700;font-size:.85rem;">
+                    <span style="width:8px;height:8px;border-radius:50%;background:@statusColor;display:inline-block;margin-right:6px;"></span>
+                    @Model.CurrentUser.Status
+                </span>
+            </div>
+        </div>
+
+        <!-- STATS ROW -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="glass-dark text-center">
+                    <div style="font-size:1.8rem;font-weight:800;color:#ef4444">@Model.TotalDonors</div>
+                    <div style="color:#94a3b8;font-size:.8rem;font-weight:600">Total Donors</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="glass-dark text-center">
+                    <div style="font-size:1.8rem;font-weight:800;color:#3b82f6">@Model.TotalPatients</div>
+                    <div style="color:#94a3b8;font-size:.8rem;font-weight:600">Patients</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="glass-dark text-center">
+                    <div style="font-size:1.8rem;font-weight:800;color:#10b981">@Model.LivesSaved</div>
+                    <div style="color:#94a3b8;font-size:.8rem;font-weight:600">Lives Saved</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="glass-dark text-center">
+                    <div style="font-size:1.8rem;font-weight:800;color:#f59e0b">@Model.MyRequests.Count</div>
+                    <div style="color:#94a3b8;font-size:.8rem;font-weight:600">My Requests</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTION CARDS -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <a href="/Request/Create" class="action-card">
+                    <div class="action-icon" style="background:rgba(239,68,68,.2)">
+                        <i class="bi bi-plus-circle-fill text-danger"></i>
+                    </div>
+                    <div class="action-title">Request Help</div>
+                    <div class="action-sub">Need blood or organ</div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="/Search/Donors" class="action-card">
+                    <div class="action-icon" style="background:rgba(59,130,246,.2)">
+                        <i class="bi bi-search-heart" style="color:#3b82f6;font-size:1.8rem"></i>
+                    </div>
+                    <div class="action-title">Find Donors</div>
+                    <div class="action-sub">Search by type/city</div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="/Search/Patients" class="action-card">
+                    <div class="action-icon" style="background:rgba(16,185,129,.2)">
+                        <i class="bi bi-people-fill" style="color:#10b981;font-size:1.8rem"></i>
+                    </div>
+                    <div class="action-title">Find Patients</div>
+                    <div class="action-sub">Who needs help now</div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="/Profile" class="action-card">
+                    <div class="action-icon" style="background:rgba(245,158,11,.2)">
+                        <i class="bi bi-person-gear" style="color:#f59e0b;font-size:1.8rem"></i>
+                    </div>
+                    <div class="action-title">My Profile</div>
+                    <div class="action-sub">Update your info</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- STATUS UPDATE (Donors only) -->
+        @if (Model.CurrentUser.Role == "donor")
+        {
+            <div class="glass-card mb-4">
+                <h6 class="fw-800 text-dark mb-3"><i class="bi bi-toggle-on me-2 text-success"></i>Update Availability Status</h6>
+                <form asp-controller="Dashboard" asp-action="UpdateStatus" method="post" class="d-flex gap-2 flex-wrap">
+                    @foreach(var st in new[]{"Available","Unavailable","Donated"})
+                    {
+                        var active = Model.CurrentUser.Status == st;
+                        <button type="submit" name="status" value="@st"
+                            class="status-btn"
+                            style="background:@(active?"#ef4444":"#f1f5f9");color:@(active?"#fff":"#374151");">
+                            @st
+                        </button>
+                    }
+                </form>
+            </div>
+        }
+
+        <!-- LIVE BLOOD AVAILABILITY -->
+        <div class="glass-card mb-4">
+            <h6 class="fw-800 text-dark mb-3">
+                <i class="bi bi-droplet-fill text-danger me-2"></i>Live Blood Availability
+                <span class="badge bg-success bg-opacity-10 text-success ms-2 fw-600" style="font-size:.72rem">Live</span>
+            </h6>
+            <div class="row g-2">
+                @foreach(var kv in Model.BloodAvailability)
+                {
+                    var avail = kv.Value > 0;
+                    <div class="col-6 col-md-3">
+                        <div class="blood-card">
+                            <div class="blood-name">@kv.Key</div>
+                            <div class="avail-badge" style="background:@(avail?"#dcfce7":"#f1f5f9");color:@(avail?"#15803d":"#64748b")">
+                                @kv.Value donors
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- MY REQUESTS -->
+        @if (Model.MyRequests.Count > 0)
+        {
+            <div class="glass-card mb-4">
+                <h6 class="fw-800 text-dark mb-3"><i class="bi bi-list-check me-2 text-primary"></i>My Requests</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr style="font-size:.75rem;text-transform:uppercase;color:#64748b;font-weight:700;">
+                                <th>For</th><th>Type</th><th>Status</th><th>Contact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach(var r in Model.MyRequests)
+                            {
+                                var bc = r.Status=="Approved"?"bg-success":r.Status=="Rejected"?"bg-danger":"bg-warning text-dark";
+                                <tr>
+                                    <td class="fw-600">@r.PatientName</td>
+                                    <td><span class="badge bg-light text-dark border">@r.RequiredType</span></td>
+                                    <td><span class="badge @bc">@r.Status</span></td>
+                                    <td class="small text-muted">@r.ContactNo</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- POST STORY + STORIES -->
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="glass-card">
+                    <h6 class="fw-800 text-dark mb-3"><i class="bi bi-chat-heart me-2 text-danger"></i>Share Your Story</h6>
+                    <form asp-controller="Dashboard" asp-action="PostStory" method="post">
+                        <textarea name="storyText" class="form-control mb-3" rows="4"
+                            placeholder="Share your experience to inspire others..."
+                            style="border-radius:12px;resize:none;"></textarea>
+                        <button type="submit" class="btn btn-danger w-100 fw-700 rounded-3">
+                            <i class="bi bi-send-fill me-2"></i>Share Story
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="section-lbl mb-2">Community Stories</div>
+                @if (Model.Stories.Count > 0)
+                {
+                    <div style="display:flex;gap:16px;overflow-x:auto;padding:4px 0;scrollbar-width:none;">
+                        @foreach(var s in Model.Stories)
+                        {
+                            <div class="story-card">
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="story-avatar me-2">
+                                        <i class="bi bi-person-fill text-secondary"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-700 text-dark" style="font-size:.9rem">@s.UserName</div>
+                                        <div style="font-size:.7rem;font-weight:800;text-transform:uppercase;
+                                            color:@(s.UserRole=="donor"?"#15803d":"#dc2626")">@s.UserRole</div>
+                                    </div>
+                                </div>
+                                <p style="font-size:13px;color:#374151;font-style:italic;margin:0">"@s.StoryText"</p>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="glass-dark text-center py-4">
+                        <i class="bi bi-chat-dots text-white-50" style="font-size:2rem"></i>
+                        <div class="text-white-50 mt-2">No stories yet. Be the first to share!</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- FACTS LINK -->
+        <div class="text-center mt-4">
+            <a href="/Home/Facts" class="text-white-50 text-decoration-none fw-600 small">
+                <i class="bi bi-info-circle me-1"></i>Learn facts about blood &amp; organ donation
+            </a>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,253 @@
+@{
+    ViewData["Title"] = "LifeSaver - Save Lives Today";
+    Layout = "_Layout";
+}
+
+<style>
+    body { font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh;
+        background:url('https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=2070') no-repeat center/cover fixed;
+        position:relative; }
+    body::before { content:""; position:fixed; inset:0;
+        background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(120,10,10,.92)); z-index:0; }
+    .content { position:relative; z-index:2; }
+
+    .navbar-glass { background:rgba(255,255,255,.06); backdrop-filter:blur(14px);
+        border-bottom:1px solid rgba(255,255,255,.1); }
+    .nav-brand { font-size:1.6rem; font-weight:800; color:#fff; text-decoration:none; }
+    .nav-brand span { color:#ef4444; }
+
+    /* Hero */
+    .hero { min-height:90vh; display:flex; align-items:center; padding:60px 0 40px; }
+    .hero-badge { display:inline-flex; align-items:center; background:rgba(239,68,68,.15);
+        border:1px solid rgba(239,68,68,.3); color:#fca5a5; padding:8px 20px; border-radius:50px;
+        font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:25px; }
+    .hero-title { font-size:clamp(2.5rem,6vw,4.5rem); font-weight:800; color:#fff; line-height:1.1; margin-bottom:25px; }
+    .hero-title .highlight { color:#ef4444; }
+    .hero-sub { color:#94a3b8; font-size:1.1rem; max-width:520px; margin-bottom:40px; line-height:1.7; }
+    .btn-hero-primary { background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; padding:16px 36px;
+        border-radius:14px; font-weight:700; font-size:1rem; border:none; text-decoration:none;
+        display:inline-flex; align-items:center; transition:.3s; }
+    .btn-hero-primary:hover { transform:translateY(-3px); box-shadow:0 15px 30px rgba(239,68,68,.4); color:#fff; }
+    .btn-hero-secondary { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2);
+        color:#fff; padding:16px 36px; border-radius:14px; font-weight:700; font-size:1rem;
+        text-decoration:none; display:inline-flex; align-items:center; transition:.3s; }
+    .btn-hero-secondary:hover { background:rgba(255,255,255,.15); color:#fff; }
+
+    /* Stats */
+    .stat-glass { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+        border-radius:20px; padding:24px; text-align:center; }
+    .stat-num { font-size:2.2rem; font-weight:800; color:#ef4444; }
+    .stat-lbl { color:#94a3b8; font-size:.85rem; font-weight:600; }
+
+    /* Features */
+    .feature-card { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+        border-radius:20px; padding:30px; transition:.3s; }
+    .feature-card:hover { background:rgba(255,255,255,.1); transform:translateY(-5px); }
+    .feature-icon { width:56px; height:56px; border-radius:16px; display:flex; align-items:center;
+        justify-content:center; font-size:1.6rem; margin-bottom:18px; }
+
+    /* Blood type scroll */
+    .blood-scroll { display:flex; gap:14px; overflow-x:auto; padding:10px 0;
+        scrollbar-width:none; -ms-overflow-style:none; }
+    .blood-scroll::-webkit-scrollbar { display:none; }
+    .blood-chip { background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.3);
+        color:#fca5a5; padding:10px 22px; border-radius:50px; font-weight:700;
+        white-space:nowrap; font-size:.95rem; }
+
+    /* Stories */
+    .story-card { background:rgba(255,255,255,.95); border-radius:20px; padding:22px;
+        box-shadow:0 10px 25px rgba(0,0,0,.25); min-width:270px; }
+    .story-avatar { width:42px; height:42px; border-radius:50%; background:#f1f5f9;
+        display:flex; align-items:center; justify-content:center; }
+    .story-text { font-size:14px; color:#374151; font-style:italic; margin-top:10px; }
+
+    /* Notification bell pulse */
+    .pulse-ring { display:inline-block; position:relative; }
+    .pulse-ring::after { content:""; position:absolute; inset:-6px; border-radius:50%;
+        border:3px solid #ef4444; animation:pulse-anim 2s infinite; }
+    @@keyframes pulse-anim { 0%{transform:scale(1);opacity:1} 100%{transform:scale(1.8);opacity:0} }
+
+    section { padding:80px 0; }
+    .section-label { font-size:.75rem; font-weight:800; text-transform:uppercase;
+        letter-spacing:2px; color:#ef4444; margin-bottom:12px; }
+    .section-title { font-size:2rem; font-weight:800; color:#fff; margin-bottom:15px; }
+    .section-sub { color:#94a3b8; max-width:500px; }
+</style>
+
+<!-- NAVBAR -->
+<nav class="navbar-glass py-3 sticky-top">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/" class="nav-brand"><i class="bi bi-heart-pulse-fill" style="color:#ef4444"></i> Life<span>Saver</span></a>
+        <div class="d-flex gap-3 align-items-center">
+            <a href="/Home/Facts" class="text-white-50 fw-600 text-decoration-none d-none d-md-inline">Facts</a>
+            @if (Context.Session.GetInt32("UserId") != null)
+            {
+                <a href="/Dashboard" class="btn-hero-secondary py-2 px-4">
+                    <i class="bi bi-grid me-2"></i>Dashboard
+                </a>
+            }
+            else
+            {
+                <a href="/Account/Login" class="text-white-50 fw-600 text-decoration-none">Login</a>
+                <a href="/Account/Register" class="btn-hero-primary py-2 px-4">Join Now</a>
+            }
+        </div>
+    </div>
+</nav>
+
+<div class="content">
+    <!-- HERO -->
+    <section class="hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 animate__animated animate__fadeInLeft">
+                    <div class="hero-badge"><i class="bi bi-shield-heart-fill me-2"></i>Verified Donor Network</div>
+                    <h1 class="hero-title">
+                        Save a Life.<br>Donate <span class="highlight">Blood</span><br>or an <span class="highlight">Organ</span>.
+                    </h1>
+                    <p class="hero-sub">Connect donors with patients in real time. Every donation matters. Join thousands of heroes saving lives today.</p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="/Account/Register" class="btn-hero-primary">
+                            <i class="bi bi-heart-fill me-2"></i>Become a Donor
+                        </a>
+                        <a href="/Search/Donors" class="btn-hero-secondary">
+                            <i class="bi bi-search me-2"></i>Find Donors
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-5 mt-5 mt-lg-0 animate__animated animate__fadeInRight">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="stat-glass">
+                                <div class="stat-num">@ViewBag.TotalDonors+</div>
+                                <div class="stat-lbl">Active Donors</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-glass">
+                                <div class="stat-num">@ViewBag.LivesSaved+</div>
+                                <div class="stat-lbl">Lives Saved</div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="stat-glass d-flex align-items-center gap-3">
+                                <div class="pulse-ring">
+                                    <div class="feature-icon" style="background:rgba(239,68,68,.2)">
+                                        <i class="bi bi-broadcast text-danger"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-white fw-700">Real-Time Alerts</div>
+                                    <div class="text-white-50 small">Donors get instant notifications on mobile &amp; desktop</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BLOOD TYPES -->
+    <div class="container pb-4">
+        <div class="text-center mb-3">
+            <span class="section-label">Blood Groups We Support</span>
+        </div>
+        <div class="blood-scroll justify-content-center">
+            @foreach (var bt in new[]{"A+","A-","B+","B-","O+","O-","AB+","AB-","Kidney","Liver","Heart","Eyes"})
+            {
+                <div class="blood-chip">@bt</div>
+            }
+        </div>
+    </div>
+
+    <!-- FEATURES -->
+    <section>
+        <div class="container">
+            <div class="text-center mb-5">
+                <div class="section-label">Why LifeSaver?</div>
+                <h2 class="section-title">Everything You Need to Save Lives</h2>
+            </div>
+            <div class="row g-4">
+                @{
+                    var features = new[]{
+                        ("bi-broadcast-pin","#ef4444","Instant Notifications","Donors get push notifications the moment a patient makes a request — on any device."),
+                        ("bi-search-heart","#3b82f6","Smart Donor Search","Filter donors by blood group, city, and organ availability instantly."),
+                        ("bi-shield-lock","#10b981","Verified Profiles","All users are verified. Patient requests reviewed by admin for safety."),
+                        ("bi-phone","#f59e0b","Works as an App","Install LifeSaver on your phone like a native app (PWA) — no app store needed."),
+                        ("bi-activity","#8b5cf6","Live Inventory","Real-time blood and organ inventory tracking across all registered donors."),
+                        ("bi-people","#ec4899","Community Stories","Read and share stories of lives saved through the LifeSaver network."),
+                    };
+                }
+                @foreach (var (icon, color, title, desc) in features)
+                {
+                    <div class="col-md-4">
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background:@(color)22;color:@color">
+                                <i class="bi @icon"></i>
+                            </div>
+                            <div class="text-white fw-700 mb-2">@title</div>
+                            <div class="text-white-50 small">@desc</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- SUCCESS STORIES -->
+    @if (ViewBag.Stories != null && ((List<Story>)ViewBag.Stories).Count > 0)
+    {
+        <section style="padding:60px 0">
+            <div class="container">
+                <div class="text-center mb-4">
+                    <div class="section-label">Community</div>
+                    <h2 class="section-title">Success Stories</h2>
+                </div>
+                <div style="display:flex;gap:20px;overflow-x:auto;padding:10px 0;scrollbar-width:none;">
+                    @foreach (Story s in (List<Story>)ViewBag.Stories)
+                    {
+                        <div class="story-card">
+                            <div class="d-flex align-items-center">
+                                <div class="story-avatar me-3">
+                                    <i class="bi bi-person-fill text-secondary"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-700 text-dark">@s.UserName</div>
+                                    <div class="small" style="color:@(s.UserRole=="donor"?"#15803d":"#dc2626");font-weight:800;text-transform:uppercase;font-size:10px;">
+                                        @s.UserRole
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="story-text">"@s.StoryText"</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    }
+
+    <!-- CTA -->
+    <section>
+        <div class="container text-center">
+            <h2 class="section-title">Ready to Save a Life?</h2>
+            <p class="section-sub mx-auto mb-4">Join our network of heroes. Registration is free and takes less than 2 minutes.</p>
+            <a href="/Account/Register" class="btn-hero-primary mx-auto">
+                <i class="bi bi-heart-fill me-2"></i>Register Now — It's Free
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer style="background:rgba(0,0,0,.4);border-top:1px solid rgba(255,255,255,.1);padding:30px 0;text-align:center;">
+        <div class="container">
+            <div class="text-white fw-700 mb-1"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>LifeSaver</div>
+            <div class="text-white-50 small">Connecting donors and patients — saving lives every day.</div>
+            <div class="mt-2">
+                <a href="/Home/Facts" class="text-white-50 text-decoration-none me-3 small">Facts</a>
+                <a href="/Account/Register" class="text-white-50 text-decoration-none me-3 small">Register</a>
+                <a href="/Account/Login" class="text-white-50 text-decoration-none small">Login</a>
+            </div>
+        </div>
+    </footer>
+</div>
